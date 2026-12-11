@@ -1,0 +1,2087 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Миний бүтээл, миний код — STEM Виртуал Лаборатори</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --mute: #64748b;
+    --line: #e2e8f0;
+    --acc: #2563eb;
+    --acc-hover: #1d4ed8;
+    --acc-soft: #eff6ff;
+    --ok: #10b981;
+    --ok-soft: #ecfdf5;
+    --bad: #ef4444;
+    --bad-soft: #fef2f2;
+    --warn: #f59e0b;
+    --field: #f8fafc;
+    --obs: #b45309;
+    --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    --radius: 16px;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --card: #1e293b;
+    --ink: #f8fafc;
+    --mute: #94a3b8;
+    --line: #334155;
+    --acc: #3b82f6;
+    --acc-hover: #60a5fa;
+    --acc-soft: rgba(59, 130, 246, 0.15);
+    --ok: #34d399;
+    --ok-soft: rgba(52, 211, 153, 0.15);
+    --bad: #f87171;
+    --bad-soft: rgba(248, 113, 113, 0.15);
+    --warn: #fbbf24;
+    --field: #0f172a;
+    --obs: #d97706;
+    --shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.4);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    transition: background-color 0.25s ease, color 0.25s ease;
+    padding-bottom: 32px;
+  }
+
+  header {
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    padding: 12px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+  }
+
+  .header-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--acc), #7c3aed);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+  }
+
+  h1 {
+    font-size: 1.2rem;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+
+  p.sub {
+    margin: 2px 0 0;
+    color: var(--mute);
+    font-size: 0.82rem;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  main {
+    max-width: 1320px;
+    margin: 18px auto 0;
+    padding: 0 18px;
+    display: grid;
+    grid-template-columns: 1.18fr 0.82fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  @media (max-width: 980px) {
+    main { grid-template-columns: 1fr; }
+  }
+
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .step-badge {
+    background: var(--acc-soft);
+    color: var(--acc);
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .canvas-wrap {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid var(--line);
+    background: #ffffff;
+  }
+
+  canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  .canvas-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(15, 23, 42, 0.82);
+    backdrop-filter: blur(4px);
+    color: #fff;
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+
+  .timer-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(15, 23, 42, 0.82);
+    backdrop-filter: blur(4px);
+    color: #38bdf8;
+    font-family: ui-monospace, monospace;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 12px;
+    align-items: center;
+  }
+
+  button, select {
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 8px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  button:hover, select:hover {
+    border-color: var(--acc);
+    background: var(--field);
+  }
+
+  button.primary {
+    background: var(--acc);
+    color: #fff;
+    border-color: var(--acc);
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+  }
+
+  button.primary:hover {
+    background: var(--acc-hover);
+  }
+
+  button.primary.running {
+    background: var(--bad);
+    border-color: var(--bad);
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.25);
+  }
+
+  button.tool-active {
+    background: #0f172a;
+    color: #fff;
+    border-color: #0f172a;
+  }
+
+  [data-theme="dark"] button.tool-active {
+    background: var(--acc);
+    border-color: var(--acc);
+  }
+
+  button.chip {
+    font-size: 0.78rem;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: var(--field);
+  }
+
+  .builder-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+    padding: 8px 10px;
+    background: var(--field);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    align-items: center;
+  }
+
+  .builder-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--mute);
+    margin-right: 4px;
+  }
+
+  .upload-grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    align-items: center;
+  }
+
+  @media (max-width: 600px) {
+    .upload-grid { grid-template-columns: 1fr; }
+  }
+
+  .file-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 13px;
+    border: 1.5px dashed var(--acc);
+    border-radius: 12px;
+    background: var(--acc-soft);
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--acc);
+    transition: 0.15s;
+  }
+
+  .file-box:hover {
+    opacity: 0.9;
+  }
+
+  input[type=file] {
+    display: none;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  @media (max-width: 540px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .stat {
+    background: var(--field);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 9px 11px;
+    font-size: 0.76rem;
+    color: var(--mute);
+  }
+
+  .stat span {
+    display: block;
+    font-size: 0.96rem;
+    color: var(--ink);
+    font-weight: 700;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 210px;
+    font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    padding: 13px;
+    border-radius: 12px;
+    border: 1.5px solid var(--line);
+    background: var(--field);
+    color: var(--ink);
+    resize: vertical;
+    margin-top: 10px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  textarea:focus {
+    border-color: var(--acc);
+  }
+
+  #err {
+    color: var(--bad);
+    background: var(--bad-soft);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.82rem;
+    margin-top: 8px;
+    white-space: pre-wrap;
+    display: none;
+  }
+
+  #err:not(:empty) {
+    display: block;
+  }
+
+  .kw-group {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    font-size: 0.8rem;
+    color: var(--mute);
+  }
+
+  .kw-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 5px 0 9px;
+    align-items: center;
+  }
+
+  code.kw {
+    background: var(--acc-soft);
+    color: var(--acc);
+    border: 1px solid rgba(37, 99, 235, 0.2);
+    padding: 3px 7px;
+    border-radius: 6px;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.1s, background 0.15s;
+  }
+
+  code.kw:hover {
+    background: var(--acc);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+
+  code.kw.red { color: #dc2626; background: #fef2f2; border-color: #fecaca; }
+  code.kw.red:hover { background: #dc2626; color: #fff; }
+  code.kw.green { color: #059669; background: #ecfdf5; border-color: #a7f3d0; }
+  code.kw.green:hover { background: #059669; color: #fff; }
+  code.kw.blue { color: #0284c7; background: #f0f9ff; border-color: #bae6fd; }
+  code.kw.blue:hover { background: #0284c7; color: #fff; }
+
+  .slider-item {
+    margin-top: 10px;
+  }
+
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.84rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .slider-head b {
+    color: var(--acc);
+    background: var(--acc-soft);
+    padding: 1px 8px;
+    border-radius: 6px;
+  }
+
+  input[type=range] {
+    width: 100%;
+    accent-color: var(--acc);
+    cursor: pointer;
+  }
+
+  .hint {
+    font-size: 0.79rem;
+    color: var(--mute);
+    margin-top: 8px;
+  }
+
+  .smart-controls {
+    display: none;
+    background: var(--acc-soft);
+    border: 1px solid rgba(37, 99, 235, 0.25);
+    border-radius: 10px;
+    padding: 9px 12px;
+    margin-top: 10px;
+    font-size: 0.82rem;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .smart-controls.active {
+    display: flex;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">🤖</div>
+      <div>
+        <h1>Миний бүтээл, миний код</h1>
+        <p class="sub">Бүтээлч STEM Лаборатори — Өөрийн орчин, өөрийн дүрэм, өөрийн код</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="soundBtn" title="Дууны эффект асаах/унтраах">🔊 Дуу: Асаалттай</button>
+      <button id="themeBtn" title="Өнгө солих">🌙 Шөнийн горим</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Зүүн багана: Зураг ба Симуляц -->
+  <div class="col">
+    <div class="card">
+      <div class="card-header">
+        <h2><span class="step-badge">АЛХАМ 1</span> Бүтээлийнхээ зургийг оруулах ба Тохируулах</h2>
+      </div>
+      <div class="upload-grid">
+        <label class="file-box" for="file">
+          <span>📷</span>
+          <span id="fileName">Зураг сонгох (Машин, Амьтан, Робот, Ухаалаг төхөөрөмж...)</span>
+          <input type="file" id="file" accept="image/*">
+        </label>
+        <div style="display:flex;align-items:center;gap:6px;font-size:0.84rem;font-weight:600;flex-wrap:wrap;">
+          <span>Урд тал:</span>
+          <select id="front">
+            <option value="0">➡️ Баруун</option>
+            <option value="1.5708">⬆️ Дээш</option>
+            <option value="3.1416">⬅️ Зүүн</option>
+            <option value="-1.5708">⬇️ Доош</option>
+          </select>
+          <button class="chip" id="shapeBtn" title="Зургийн хүрээний хэлбэр солих">🖼️ Хүрээ: Дөрвөлжин</button>
+        </div>
+      </div>
+      <div class="hint">💡 Зураг зөвхөн таны төхөөрөмж дээр боловсруулагдана. Дээрээс нь авсан зураг хамгийн тохиромжтой!</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2><span class="step-badge">АЛХАМ 2</span> Симуляцын орчин ба Бүтээлч талбай</h2>
+        <select id="track">
+          <option value="sandbox">🎨 Хоосон талбай (Өөрөө бүтээх)</option>
+          <option value="oval" selected>🛣️ Мөр дагах: Зууван зам</option>
+          <option value="rect">📐 Мөр дагах: Булантай зам</option>
+          <option value="traffic">🚦 Гэрлэн дохиотой уулзвар (Өнгө мэдрэгч)</option>
+          <option value="delivery">🚚 Түгээгч машин (Хүргэлтийн орчин)</option>
+          <option value="obs">🚧 Саад тойрох талбай</option>
+          <option value="scorpion">🦂 1. Элсэн цөлийн хилэнцэт хорхой</option>
+          <option value="bee">🐝 2. Бал цуглуулагч зөгий</option>
+          <option value="croc">🐊 3. Өлсгөлөн матар</option>
+          <option value="puppy">🐕 4. Эзнээ олдог гөлөг</option>
+          <option value="snake">🐍 5. Саад сүлжигч могой</option>
+          <option value="rabbit">🐇 6. Лууван цуглуулагч туулай</option>
+          <option value="smart">🗑️ Ухаалаг төхөөрөмж (Хогийн сав / Хаалт)</option>
+        </select>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="c" width="600" height="420"></canvas>
+        <div class="timer-badge" id="timerBadge">⏱️ 0.0 сек</div>
+        <div class="canvas-badge" id="modeBadge">Мөр дагах горим</div>
+      </div>
+
+      <!-- Хүүхдүүд өөрсдөө талбай бүтээх багажны мөр -->
+      <div class="builder-bar" id="builderBar">
+        <span class="builder-label">🛠️ Талбай бүтээх:</span>
+        <button class="chip" data-tool="move" id="tool-move">👆 Зөөх/Саад</button>
+        <button class="chip" data-tool="rock" id="tool-rock">🪨 Чулуу</button>
+        <button class="chip" data-tool="carrot" id="tool-carrot">🥕 Лууван</button>
+        <button class="chip" data-tool="burrow" id="tool-burrow">🕳️ Үүр</button>
+        <button class="chip" data-tool="start" id="tool-start">🏁 Эхлэл</button>
+        <button class="chip" data-tool="black" id="tool-black">✏️ Хар мөр</button>
+        <button class="chip" data-tool="red" id="tool-red">🔴 Улаан</button>
+        <button class="chip" data-tool="green" id="tool-green">🟢 Ногоон</button>
+        <button class="chip" data-tool="blue" id="tool-blue">🔵 Цэнхэр</button>
+        <button class="chip" data-tool="erase" id="tool-erase">🧽 Баллуур</button>
+        <button class="chip" id="clearTrackBtn" title="Зурсан бүх зураасыг арилгах">🗑️ Цэвэрлэх</button>
+      </div>
+
+      <div class="smart-controls" id="smartBar">
+        <span id="smartHintText">👆 <b>Хулганаа талбай дээр гүйлгэж</b> гар/хог ойртуулж туршаарай!</span>
+        <div style="display:flex;gap:6px;">
+          <button class="chip" id="cardColorBtn">🎨 Өнгө: <b id="cardColorTxt">Хар (Хоол/Хог)</b></button>
+        </div>
+      </div>
+
+      <div class="row">
+        <button class="primary" id="go">▶️ Эхлүүлэх</button>
+        <button id="reset">🔄 Анхны байрлал</button>
+        <button id="rotateStartBtn" title="Роботын анхны чиглэлийг 45° эргүүлэх">🧭 Чиглэл эргүүлэх</button>
+      </div>
+      <div class="hint" id="envHint">Зураасан замын дагуу явах кодоо бичээд Эхлүүлэх товчийг дарна уу.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>📊 Мэдрэгч ба Гүйцэтгэлийн хяналт</h2>
+      </div>
+      <div class="stats">
+        <div class="stat">Ажиллаж буй дүрэм<span id="rule">–</span></div>
+        <div class="stat">Үйлдэл<span id="act">Зогсож байна</span></div>
+        <div class="stat">Урд талын зай<span id="sd">–</span></div>
+        <div class="stat">Шугам дээр байсан<span id="pct">0%</span></div>
+        <div class="stat">Шугамаас гарсан<span id="off">0</span></div>
+        <div class="stat">Оноо / Мөргөлдөөн<span id="co">0</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Баруун багана: Код бичих ба Тохиргоо -->
+  <div class="col">
+    <div class="card">
+      <div class="card-header">
+        <h2><span class="step-badge">АЛХАМ 3</span> Кодоо бичих (Монгол алгоритм)</h2>
+      </div>
+
+      <div class="row" style="margin-top:0;">
+        <button class="chip" data-p="0">🛣️ Мөр дагах</button>
+        <button class="chip" data-p="12">🚦 Гэрлэн дохио</button>
+        <button class="chip" data-p="1">🚧 Саад тойрох</button>
+        <button class="chip" data-p="5">🚚 Түгээгч</button>
+        <button class="chip" data-p="6">🦂 Хилэнц</button>
+        <button class="chip" data-p="7">🐝 Зөгий</button>
+        <button class="chip" data-p="8">🐊 Матар</button>
+        <button class="chip" data-p="9">🐕 Гөлөг</button>
+        <button class="chip" data-p="10">🐍 Могой</button>
+        <button class="chip" data-p="11">🐇 Туулай</button>
+        <button class="chip" data-p="2">🧹 Хоосон</button>
+      </div>
+
+      <textarea id="code" spellcheck="false" placeholder="Энд кодоо бичнэ үү..."></textarea>
+      <div id="err"></div>
+
+      <div class="kw-group">
+        <div><b>Түлхүүр үгс (Дарж код руу оруулна уу):</b></div>
+        <div class="kw-row">
+          <span>Бүтэц:</span>
+          <code class="kw">хэрэв </code>
+          <code class="kw"> бол </code>
+          <code class="kw"> ба </code>
+          <code class="kw">үгүй бол </code>
+        </div>
+        <div class="kw-row">
+          <span>Мэдрэгч:</span>
+          <code class="kw">зүүн хар</code>
+          <code class="kw">төв хар</code>
+          <code class="kw">баруун хар</code>
+          <code class="kw">төв цагаан</code>
+          <code class="kw red">төв улаан</code>
+          <code class="kw green">төв ногоон</code>
+          <code class="kw blue">төв цэнхэр</code>
+          <code class="kw">эхлэл</code>
+          <code class="kw">лууван</code>
+          <code class="kw">үүр</code>
+          <code class="kw">урд саад</code>
+          <code class="kw">урд чөлөөтэй</code>
+          <code class="kw">гар ойр</code>
+        </div>
+        <div class="kw-row">
+          <span>Хөдөлгөөн:</span>
+          <code class="kw">урагш</code>
+          <code class="kw">ухар</code>
+          <code class="kw">зүүн</code>
+          <code class="kw">баруун</code>
+          <code class="kw">огцом зүүн</code>
+          <code class="kw">огцом баруун</code>
+          <code class="kw">зогс</code>
+        </div>
+        <div class="kw-row">
+          <span>Ухаалаг &amp; Нэмэлт:</span>
+          <code class="kw">ав</code>
+          <code class="kw">буулга</code>
+          <code class="kw">дохио</code>
+          <code class="kw">гэрэл</code>
+          <code class="kw">нээ</code>
+          <code class="kw">хаа</code>
+        </div>
+        <div class="hint" style="margin-top:4px;">
+          Дүрмийг дээрээс доош шалгаж, хамгийн эхний таарсан нөхцөлийг гүйцэтгэнэ. Тайлбар бичихдээ <code>//</code> ашиглаарай.
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>⚙️ Мотор ба Мэдрэгчийн тохиргоо</h2>
+      </div>
+      <div class="slider-item">
+        <div class="slider-head"><span>Хөдөлгөөний хурд</span><b id="v1">3</b></div>
+        <input type="range" id="speed" min="1" max="6" value="3">
+      </div>
+      <div class="slider-item">
+        <div class="slider-head"><span>Эргэх хурд</span><b id="v2">3</b></div>
+        <input type="range" id="turn" min="1" max="8" value="3">
+      </div>
+      <div class="slider-item">
+        <div class="slider-head"><span>«Саад / Гар ойр» гэж үзэх зай (см)</span><b id="v3">65</b></div>
+        <input type="range" id="thr" min="20" max="160" step="5" value="65">
+      </div>
+      <div class="slider-item">
+        <div class="slider-head"><span>Бүтээлийн хэмжээ</span><b id="v4">100%</b></div>
+        <input type="range" id="scaleSlider" min="60" max="150" step="10" value="100">
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const c = $('c'), g = c.getContext('2d'), W = c.width, H = c.height;
+const tc = document.createElement('canvas'); tc.width = W; tc.height = H;
+const t = tc.getContext('2d', { willReadFrequently: true });
+
+// Web Audio API Sound Synthesizer (No external URLs)
+let soundEnabled = true;
+let audioCtx = null;
+function playBeep(freq = 520, duration = 0.12, type = 'sine') {
+  if (!soundEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch (e) {}
+}
+
+const PRESETS = [
+  "// 1. Мөр дагах алгоритм (Эхлэл дээр ирээд зогсоно)\nхэрэв эхлэл бол зогс\nхэрэв зүүн хар бол зүүн\nхэрэв баруун хар бол баруун\nхэрэв төв хар бол урагш\nүгүй бол зүүн",
+  "// 2. Саад тойрох алгоритм\nхэрэв урд саад бол баруун\nүгүй бол урагш",
+  "// Энд өөрөө код бичээрэй\n// Жишээ:\n// хэрэв эхлэл бол зогс\n// хэрэв лууван бол ав\n// хэрэв үүр бол буулга\n",
+  "// 3. Ухаалаг хогийн сав / Хаалт\nхэрэв гар ойр ба төв хар бол нээ\nхэрэв гар ойр бол нээ\nүгүй бол хаа",
+  "// Амьтны хүрээлэн\nхэрэв урд саад бол баруун\nхэрэв зүүн хар бол зүүн\nхэрэв баруун хар бол баруун\nхэрэв төв хар бол урагш\nүгүй бол урагш",
+  "// Түгээгч машин (Хүргэлтийн алгоритм)\nхэрэв эхлэл бол зогс\nхэрэв урд саад бол дохио\nхэрэв зүүн хар ба төв хар ба баруун хар бол буулга\nхэрэв зүүн хар бол зүүн\nхэрэв баруун хар бол баруун\nхэрэв төв хар бол урагш\nүгүй бол зүүн",
+  "// 🦂 1. Элсэн цөлийн хилэнцэт хорхой\n// Чулуу, кактус (саад)-ыг мэдэрч тойрон явна\nхэрэв урд саад бол баруун\nүгүй бол урагш",
+  "// 🐝 2. Бал цуглуулагч зөгий\n// Цэцгийн үнэрийн мөр (хар зураас)-ийг даган ниснэ\nхэрэв эхлэл бол зогс\nхэрэв зүүн хар бол зүүн\nхэрэв баруун хар бол баруун\nхэрэв төв хар бол урагш\nүгүй бол зүүн",
+  "// 🐊 3. Өлсгөлөн матар\n// Зөвхөн хар өнгийн хоол (загас) ойртвол амаа нээнэ\nхэрэв гар ойр ба төв хар бол нээ\nүгүй бол хаа",
+  "// 🐕 4. Эзнээ олдог гөлөг\n// Замаар явж байгаад эзэн нь (урд саад) таарвал хуцаж (дохио) зогсоно\nхэрэв урд саад бол дохио\nхэрэв зүүн хар бол зүүн\nхэрэв баруун хар бол баруун\nхэрэв төв хар бол урагш\nүгүй бол зүүн",
+  "// 🐍 5. Саад сүлжигч могой\n// Чулуу, модыг зүүн тийш сүлжиж гулсан явна\nхэрэв урд саад бол зүүн\nүгүй бол урагш",
+  "// 🐇 6. Лууван цуглуулагч туулай\n// Газар лууван таарвал авна, үүр таарвал буулгана\nхэрэв эхлэл бол зогс\nхэрэв лууван бол ав\nхэрэв үүр бол буулга\nхэрэв урд саад бол баруун\nхэрэв зүүн хар бол зүүн\nхэрэв баруун хар бол баруун\nхэрэв төв хар бол урагш\nүгүй бол зүүн",
+  "// 🚦 Өнгө мэдрэгчтэй гэрлэн дохио\n// Улаан дээр зогсоно, цэнхэр дээр дохио өгнө, ногоон/хар дээр явна\nхэрэв төв улаан бол зогс\nхэрэв төв цэнхэр бол буулга\nхэрэв зүүн хар бол зүүн\nхэрэв баруун хар бол баруун\nхэрэв төв ногоон бол урагш\nхэрэв төв хар бол урагш\nүгүй бол зүүн"
+];
+
+const SENS = ['зүүн', 'төв', 'баруун'];
+const COLORS = ['хар', 'цагаан', 'улаан', 'ногоон', 'цэнхэр'];
+const ACTS = ['урагш', 'ухар', 'зүүн', 'баруун', 'огцом зүүн', 'огцом баруун', 'зогс', 'нээ', 'хаа', 'дохио', 'ав', 'цуглуул', 'буулга', 'гэрэл'];
+
+let rules = [], elseAct = null, running = false;
+let car = { x: 300, y: 85, a: 0 };
+let startPt = { x: 300, y: 85 };
+let leftStart = false;
+let carrots = [];
+let burrow = null;
+let carriedCarrots = 0;
+let onT = 0, total = 0, offN = 0, wasOff = false, hits = 0, hitFlash = 0, obs = [];
+let sprite = null, S = {}, dist = 250, cur = '–', curAct = 'зогс';
+let roundSprite = false;
+
+let lidAngle = 0;
+let beepTimer = 0;
+let lightTimer = 0;
+let pointerPos = { x: 460, y: 210, active: false };
+let cardIsBlack = true;
+let wasOpened = false;
+
+// Creative Builder Tool State
+let activeTool = 'move';
+let isDrawing = false;
+let lastDrawPt = null;
+let draggingObs = null;
+let dragOffset = { x: 0, y: 0 };
+let wasDragged = false;
+
+let droppedBoxes = [];
+let dropCooldown = 0;
+let runSeconds = 0;
+let lastFrameTime = performance.now();
+
+function kind() { return $('track').value; }
+
+function isSmartMode() {
+  const k = kind();
+  return k === 'smart' || k === 'croc';
+}
+
+function drawGrid(ctx, color = '#eef2f6') {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1;
+  for (let x = 0; x <= W; x += 30) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let y = 0; y <= H; y += 30) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+}
+
+function drawTrack() {
+  const k = kind();
+
+  if (k === 'sandbox') {
+    t.fillStyle = '#ffffff';
+    t.fillRect(0, 0, W, H);
+    drawGrid(t, '#e2e8f0');
+    return;
+  }
+
+  if (k === 'traffic') {
+    t.fillStyle = '#f8fafc';
+    t.fillRect(0, 0, W, H);
+    drawGrid(t, '#e2e8f0');
+
+    const x1 = 90, y1 = 80, x2 = 510, y2 = 340, r = 50;
+    t.strokeStyle = '#cbd5e1';
+    t.lineWidth = 38;
+    t.lineJoin = 'round';
+    t.beginPath();
+    t.moveTo(x1 + r, y1); t.arcTo(x2, y1, x2, y2, r); t.arcTo(x2, y2, x1, y2, r); t.arcTo(x1, y2, x1, y1, r); t.arcTo(x1, y1, x2, y1, r);
+    t.closePath();
+    t.stroke();
+
+    t.strokeStyle = '#0f172a';
+    t.lineWidth = 16;
+    t.stroke();
+
+    t.fillStyle = '#10b981';
+    t.fillRect(210, 70, 45, 20);
+    t.fillStyle = '#0284c7';
+    t.fillRect(498, 190, 24, 45);
+    t.fillStyle = '#ef4444';
+    t.fillRect(280, 330, 45, 20);
+    return;
+  }
+
+  if (k === 'scorpion') {
+    t.fillStyle = '#fef3c7';
+    t.fillRect(0, 0, W, H);
+    drawGrid(t, '#fde68a');
+    return;
+  }
+
+  if (k === 'bee') {
+    t.fillStyle = '#fefce8';
+    t.fillRect(0, 0, W, H);
+    drawGrid(t, '#fef08a');
+    t.strokeStyle = '#fde047';
+    t.lineWidth = 34;
+    t.beginPath();
+    t.ellipse(300, 210, 215, 130, 0, 0, Math.PI * 2);
+    t.stroke();
+
+    t.strokeStyle = '#0f172a';
+    t.lineWidth = 15;
+    t.stroke();
+    return;
+  }
+
+  if (k === 'croc') {
+    t.fillStyle = '#e0f2fe';
+    t.fillRect(0, 0, W, H);
+    drawGrid(t, '#bae6fd');
+    return;
+  }
+
+  if (k === 'puppy') {
+    t.fillStyle = '#f0fdf4';
+    t.fillRect(0, 0, W, H);
+    drawGrid(t, '#dcfce7');
+    t.strokeStyle = '#cbd5e1';
+    t.lineWidth = 36;
+    t.beginPath();
+    t.ellipse(300, 210, 215, 125, 0, 0, Math.PI * 2);
+    t.stroke();
+
+    t.strokeStyle = '#0f172a';
+    t.lineWidth = 15;
+    t.stroke();
+    return;
+  }
+
+  if (k === 'snake') {
+    t.fillStyle = '#ecfdf5';
+    t.fillRect(0, 0, W, H);
+    drawGrid(t, '#d1fae5');
+    return;
+  }
+
+  if (k === 'rabbit') {
+    t.fillStyle = '#f7fee7';
+    t.fillRect(0, 0, W, H);
+    drawGrid(t, '#ecfccb');
+
+    const x1 = 95, y1 = 85, x2 = 505, y2 = 335, r = 45;
+    t.strokeStyle = '#d9f99d';
+    t.lineWidth = 38;
+    t.lineJoin = 'round';
+    t.beginPath();
+    t.moveTo(x1 + r, y1); t.arcTo(x2, y1, x2, y2, r); t.arcTo(x2, y2, x1, y2, r); t.arcTo(x1, y2, x1, y1, r); t.arcTo(x1, y1, x2, y1, r);
+    t.closePath();
+    t.stroke();
+
+    t.strokeStyle = '#0f172a';
+    t.lineWidth = 15;
+    t.stroke();
+    return;
+  }
+
+  t.fillStyle = '#ffffff';
+  t.fillRect(0, 0, W, H);
+  drawGrid(t);
+
+  if (k === 'obs' || k === 'smart') return;
+
+  if (k === 'delivery') {
+    const x1 = 95, y1 = 85, x2 = 505, y2 = 335, r = 45;
+    t.strokeStyle = '#cbd5e1';
+    t.lineWidth = 42;
+    t.lineJoin = 'round';
+    t.beginPath();
+    t.moveTo(x1 + r, y1); t.arcTo(x2, y1, x2, y2, r); t.arcTo(x2, y2, x1, y2, r); t.arcTo(x1, y2, x1, y1, r); t.arcTo(x1, y1, x2, y1, r);
+    t.closePath();
+    t.stroke();
+
+    t.strokeStyle = '#0f172a';
+    t.lineWidth = 15;
+    t.stroke();
+
+    const stops = [
+      { x: 300, y: 85, w: 14, h: 44 },
+      { x: 505, y: 210, w: 44, h: 14 },
+      { x: 220, y: 335, w: 14, h: 44 }
+    ];
+    t.fillStyle = '#0f172a';
+    stops.forEach(st => t.fillRect(st.x - st.w / 2, st.y - st.h / 2, st.w, st.h));
+    return;
+  }
+
+  t.strokeStyle = '#e2e8f0';
+  t.lineWidth = 36;
+  t.lineJoin = 'round';
+  t.beginPath();
+  if (k === 'oval') {
+    t.ellipse(300, 210, 220, 130, 0, 0, Math.PI * 2);
+  } else {
+    const x1 = 80, y1 = 80, x2 = 520, y2 = 340, r = 50;
+    t.moveTo(x1 + r, y1); t.arcTo(x2, y1, x2, y2, r); t.arcTo(x2, y2, x1, y2, r); t.arcTo(x1, y2, x1, y1, r); t.arcTo(x1, y1, x2, y1, r);
+  }
+  t.closePath();
+  t.stroke();
+
+  t.strokeStyle = '#0f172a';
+  t.lineWidth = 16;
+  t.stroke();
+}
+
+function setTool(tool) {
+  activeTool = tool;
+  document.querySelectorAll('[data-tool]').forEach(btn => {
+    btn.classList.toggle('tool-active', btn.dataset.tool === tool);
+  });
+  c.style.cursor = tool === 'move' ? 'pointer' : 'crosshair';
+  updateModeUI();
+}
+
+function updateModeUI() {
+  const k = kind();
+  const badges = {
+    sandbox: '🎨 Хоосон талбай (Чөлөөт бүтээл)',
+    oval: '🛣️ Мөр дагах: Зууван зам',
+    rect: '📐 Мөр дагах: Булантай зам',
+    traffic: '🚦 Гэрлэн дохиотой уулзвар',
+    delivery: '🚚 Түгээгч машин: Хүргэлт',
+    obs: '🚧 Саад тойрох талбай',
+    scorpion: '🦂 Элсэн цөлийн хилэнц',
+    bee: '🐝 Бал цуглуулагч зөгий',
+    croc: '🐊 Өлсгөлөн матар',
+    puppy: '🐕 Эзнээ олдог гөлөг',
+    snake: '🐍 Саад сүлжигч могой',
+    rabbit: '🐇 Лууван цуглуулагч туулай',
+    smart: '🗑️ Ухаалаг төхөөрөмж'
+  };
+
+  const toolNames = {
+    rock: '🪨 Чулуу тавих горим (Дарж нэмнэ/устгана)',
+    carrot: '🥕 Лууван тавих горим (Дарж нэмнэ/устгана)',
+    burrow: '🕳️ Үүр тавих горим (Дарж байрлуулна)',
+    start: '🏁 Эхлэлийн цэг тавих горим',
+    black: '✏️ Хар мөр зурж байна',
+    red: '🔴 Улаан бүс зурж байна',
+    green: '🟢 Ногоон бүс зурж байна',
+    blue: '🔵 Цэнхэр бүс зурж байна',
+    erase: '🧽 Баллуураар арилгаж байна'
+  };
+
+  $('modeBadge').textContent = (activeTool !== 'move' && !isSmartMode()) ? toolNames[activeTool] : badges[k];
+
+  if (isSmartMode()) {
+    $('builderBar').style.display = 'none';
+    $('smartBar').classList.add('active');
+    if (k === 'croc') {
+      $('smartHintText').innerHTML = '🐊 <b>Хулганаа хөдөлгөж</b> матрын ам руу загас (хар) эсвэл чулуу (цагаан) ойртуулна уу!';
+      $('envHint').textContent = 'Хар өнгөтэй загас ойртоход матар амаа ангайна («нээ»), цагаан чулуу ойртвол хаалттай байна.';
+    } else {
+      $('smartHintText').innerHTML = '👆 <b>Хулганаа талбай дээр гүйлгэж</b> гар/хог ойртуулж туршаарай!';
+      $('envHint').textContent = 'Хулганаар гар/картыг төхөөрөмж рүү ойртуулж зай болон өнгө мэдрэгчийг шалгана уу.';
+    }
+  } else {
+    $('builderBar').style.display = 'flex';
+    $('smartBar').classList.remove('active');
+    if (activeTool === 'rock') {
+      $('envHint').textContent = '🪨 Талбай дээр дарж чулуу нэмнэ, чулуун дээр дарвал устна.';
+    } else if (activeTool === 'carrot') {
+      $('envHint').textContent = '🥕 Талбай дээр дарж лууван тарина, лууван дээр дарвал устна.';
+    } else if (activeTool === 'burrow') {
+      $('envHint').textContent = '🕳️ Талбай дээр дарж үүрний байршлыг тогтооно (Үүрэн дээр дарвал устна).';
+    } else if (activeTool === 'start') {
+      $('envHint').textContent = '🏁 Талбай дээр дарж гараа буюу ЭХЛЭЛ цэгийг зөөнө үү.';
+    } else if (activeTool !== 'move') {
+      $('envHint').textContent = '🎨 Талбай дээр хулганаа (эсвэл хуруугаа) чирж өөрийн зам, өнгөт бүсийг зурна уу!';
+    } else {
+      $('envHint').textContent = '👆 Талбай дээр дарж саад нэмнэ, саадыг чирж зөөнө, эсвэл дээр нь дарж устгана.';
+    }
+  }
+}
+
+function clearCustomTrack() {
+  const k = kind();
+  if (k === 'snake') {
+    t.fillStyle = '#ecfdf5'; t.fillRect(0, 0, W, H); drawGrid(t, '#d1fae5');
+  } else if (k === 'bee') {
+    t.fillStyle = '#fefce8'; t.fillRect(0, 0, W, H); drawGrid(t, '#fef08a');
+  } else if (k === 'puppy') {
+    t.fillStyle = '#f0fdf4'; t.fillRect(0, 0, W, H); drawGrid(t, '#dcfce7');
+  } else if (k === 'rabbit') {
+    t.fillStyle = '#f7fee7'; t.fillRect(0, 0, W, H); drawGrid(t, '#ecfccb');
+  } else if (k === 'scorpion') {
+    t.fillStyle = '#fef3c7'; t.fillRect(0, 0, W, H); drawGrid(t, '#fde68a');
+  } else {
+    t.fillStyle = '#ffffff'; t.fillRect(0, 0, W, H); drawGrid(t, '#e2e8f0');
+  }
+}
+
+function drawStrokeTo(x, y) {
+  if (!lastDrawPt) {
+    lastDrawPt = { x, y };
+    return;
+  }
+  const colorMap = {
+    black: '#0f172a',
+    red: '#ef4444',
+    green: '#10b981',
+    blue: '#0284c7',
+    erase: '#ffffff'
+  };
+  t.save();
+  t.strokeStyle = colorMap[activeTool] || '#0f172a';
+  t.lineWidth = activeTool === 'erase' ? 28 : 18;
+  t.lineCap = 'round';
+  t.lineJoin = 'round';
+  t.beginPath();
+  t.moveTo(lastDrawPt.x, lastDrawPt.y);
+  t.lineTo(x, y);
+  t.stroke();
+  t.restore();
+  lastDrawPt = { x, y };
+}
+
+function setup() {
+  drawTrack();
+  updateModeUI();
+  const k = kind();
+  droppedBoxes = [];
+  dropCooldown = 0;
+  runSeconds = 0;
+  $('timerBadge').textContent = '⏱️ 0.0 сек';
+
+  if (k === 'obs') {
+    obs = [{ x: 275, y: 70, w: 44, h: 165 }, { x: 420, y: 245, w: 95, h: 44 }];
+  } else if (k === 'scorpion') {
+    obs = [
+      { x: 200, y: 165, w: 46, h: 46, kind: 'cactus' },
+      { x: 350, y: 90, w: 50, h: 50, kind: 'rock' },
+      { x: 420, y: 250, w: 46, h: 46, kind: 'cactus' },
+      { x: 240, y: 290, w: 50, h: 50, kind: 'rock' }
+    ];
+  } else if (k === 'puppy') {
+    obs = [{ x: 492, y: 185, w: 44, h: 44, kind: 'owner' }];
+  } else if (k === 'snake') {
+    obs = [
+      { x: 160, y: 175, w: 44, h: 44, kind: 'rock' },
+      { x: 275, y: 120, w: 44, h: 44, kind: 'tree' },
+      { x: 275, y: 255, w: 44, h: 44, kind: 'rock' },
+      { x: 400, y: 185, w: 44, h: 44, kind: 'tree' },
+      { x: 495, y: 110, w: 44, h: 44, kind: 'rock' }
+    ];
+  } else {
+    obs = [];
+  }
+
+  if (k === 'obs' || k === 'scorpion' || k === 'snake' || k === 'sandbox') car = { x: 75, y: 210, a: 0 };
+  else if (k === 'delivery' || k === 'rabbit' || k === 'traffic') car = { x: 160, y: 80, a: 0 };
+  else if (isSmartMode()) car = { x: 210, y: 210, a: 0 };
+  else car = { x: 300, y: 85, a: 0 };
+
+  startPt = { x: car.x, y: car.y };
+  leftStart = false;
+  carriedCarrots = 0;
+
+  if (k === 'rabbit') {
+    carrots = [
+      { x: 300, y: 85, taken: false },
+      { x: 505, y: 170, taken: false },
+      { x: 430, y: 335, taken: false }
+    ];
+    burrow = { x: 220, y: 335 };
+  } else {
+    carrots = [];
+    burrow = null;
+  }
+
+  onT = 0; total = 0; offN = 0; wasOff = false; hits = 0; hitFlash = 0;
+  lidAngle = 0; beepTimer = 0; lightTimer = 0; wasOpened = false;
+  running = false;
+  $('go').textContent = '▶️ Эхлүүлэх';
+  $('go').classList.remove('running');
+}
+
+function parse() {
+  const errs = [];
+  rules = [];
+  elseAct = null;
+
+  $('code').value.split('\n').forEach((raw, i) => {
+    const s = raw.trim().toLowerCase();
+    if (!s || s.startsWith('//')) return;
+
+    let m = s.match(/^үгүй бол (.+)$/);
+    if (m) {
+      const act = m[1].trim();
+      if (!ACTS.includes(act)) {
+        errs.push((i + 1) + '-р мөр: «' + act + '» гэсэн үйлдэл байхгүй');
+      } else {
+        elseAct = act;
+      }
+      return;
+    }
+
+    m = s.match(/^хэрэв (.+) бол (.+)$/);
+    if (!m) {
+      errs.push((i + 1) + '-р мөр: бичиглэл буруу → «' + raw.trim() + '»');
+      return;
+    }
+    const act = m[2].trim();
+    if (!ACTS.includes(act)) {
+      errs.push((i + 1) + '-р мөр: «' + act + '» гэсэн үйлдэл байхгүй');
+      return;
+    }
+
+    const conds = [];
+    let bad = false;
+    m[1].split(' ба ').forEach(p => {
+      const x = p.trim();
+      const q = x.split(/\s+/);
+      if (q.length === 2 && SENS.includes(q[0]) && COLORS.includes(q[1])) {
+        conds.push({ t: 's', n: q[0], col: q[1] });
+      } else if (x === 'урд саад' || x === 'гар ойр') {
+        conds.push({ t: 'o', b: true });
+      } else if (x === 'урд чөлөөтэй' || x === 'гар хол') {
+        conds.push({ t: 'o', b: false });
+      } else if (x === 'эхлэл' || x === 'эхлэл дээр') {
+        conds.push({ t: 'start' });
+      } else if (x === 'лууван' || x === 'лууван таарвал') {
+        conds.push({ t: 'carrot' });
+      } else if (x === 'үүр' || x === 'үүр таарвал') {
+        conds.push({ t: 'burrow' });
+      } else {
+        bad = true;
+        errs.push((i + 1) + '-р мөр: «' + x + '» нөхцөл танигдсангүй');
+      }
+    });
+
+    if (!bad) rules.push({ text: s, conds, act });
+  });
+
+  $('err').textContent = errs.join('\n');
+}
+
+function hitObs(px, py) {
+  if (px < 0 || px > W || py < 0 || py > H) return true;
+  for (const o of obs) {
+    if (px >= o.x && px <= o.x + o.w && py >= o.y && py <= o.y + o.h) return true;
+  }
+  return false;
+}
+
+function detectColor(x, y) {
+  if (x < 0 || y < 0 || x >= W || y >= H) return 'цагаан';
+  const d = t.getImageData(x | 0, y | 0, 1, 1).data;
+  const r = d[0], gr = d[1], b = d[2];
+  if (r < 95 && gr < 95 && b < 95) return 'хар';
+  if (r > 180 && gr < 110 && b < 110) return 'улаан';
+  if (gr > 150 && r < 110 && b < 130) return 'ногоон';
+  if (b > 170 && r < 110) return 'цэнхэр';
+  return 'цагаан';
+}
+
+function sense() {
+  const f = 28, o = 13, ca = Math.cos(car.a), sa = Math.sin(car.a), pos = {};
+
+  if (isSmartMode()) {
+    const sx = car.x + 55, sy = car.y;
+    const dToHand = Math.max(0, Math.hypot(pointerPos.x - sx, pointerPos.y - sy) - 22);
+    dist = Math.min(250, dToHand);
+    const nearCol = dist < 45 ? (cardIsBlack ? 'хар' : 'цагаан') : 'цагаан';
+
+    [['зүүн', -o], ['төв', 0], ['баруун', o]].forEach(([n, off]) => {
+      pos[n] = { x: sx, y: sy + off, col: nearCol };
+    });
+    S = pos;
+    return;
+  }
+
+  [['зүүн', -o], ['төв', 0], ['баруун', o]].forEach(([n, off]) => {
+    const px = car.x + ca * f - sa * off;
+    const py = car.y + sa * f + ca * off;
+    pos[n] = { x: px, y: py, col: detectColor(px, py) };
+  });
+  S = pos;
+
+  dist = 250;
+  for (let d = 0; d <= 250; d += 2) {
+    if (hitObs(car.x + ca * (f + d), car.y + sa * (f + d))) {
+      dist = d;
+      break;
+    }
+  }
+}
+
+function decide() {
+  const thr = +$('thr').value;
+  cur = 'үгүй бол';
+  curAct = elseAct || (isSmartMode() ? 'хаа' : 'зогс');
+
+  const dStart = Math.hypot(car.x - startPt.x, car.y - startPt.y);
+  if (dStart > 48) leftStart = true;
+  const atStart = leftStart && dStart < 22;
+  const nearCarrot = carrots.some(cr => !cr.taken && Math.hypot(car.x - cr.x, car.y - cr.y) < 28);
+  const atBurrow = burrow && Math.hypot(car.x - burrow.x, car.y - burrow.y) < 30;
+
+  for (const r of rules) {
+    const ok = r.conds.every(k => {
+      if (k.t === 's') return S[k.n].col === k.col;
+      if (k.t === 'o') return (dist < thr) === k.b;
+      if (k.t === 'start') return atStart;
+      if (k.t === 'carrot') return nearCarrot;
+      if (k.t === 'burrow') return atBurrow;
+      return false;
+    });
+    if (ok) {
+      cur = r.text;
+      curAct = r.act;
+      return;
+    }
+  }
+}
+
+function step(dt) {
+  runSeconds += dt;
+  $('timerBadge').textContent = '⏱️ ' + runSeconds.toFixed(1) + ' сек';
+
+  sense();
+  decide();
+
+  if (curAct === 'зогс' && cur.includes('эхлэл')) {
+    running = false;
+    $('go').textContent = '▶️ Эхлүүлэх';
+    $('go').classList.remove('running');
+    playBeep(880, 0.2, 'triangle');
+    return;
+  }
+
+  const sp = +$('speed').value * 0.85;
+  const tr = +$('turn').value * Math.PI / 180;
+  const k = kind();
+
+  if (isSmartMode()) {
+    if (curAct === 'нээ') {
+      if (!wasOpened && lidAngle === 0) playBeep(680, 0.14, 'triangle');
+      lidAngle = Math.min(1, lidAngle + 0.08);
+      if (!wasOpened && lidAngle > 0.8) { hits++; wasOpened = true; }
+    } else if (curAct === 'хаа') {
+      lidAngle = Math.max(0, lidAngle - 0.06);
+      if (lidAngle < 0.2) wasOpened = false;
+    } else if (curAct === 'дохио') {
+      if (beepTimer === 0) playBeep(820, 0.12, 'square');
+      beepTimer = 15;
+    } else if (curAct === 'гэрэл') {
+      lightTimer = 20;
+    }
+    if (beepTimer > 0) beepTimer--;
+    if (lightTimer > 0) lightTimer--;
+    total++;
+    return;
+  }
+
+  let v = 0, da = 0;
+  if (curAct === 'урагш') v = sp;
+  else if (curAct === 'ухар') v = -sp * 0.75;
+  else if (curAct === 'зүүн') { v = sp * 0.62; da = -tr; }
+  else if (curAct === 'баруун') { v = sp * 0.62; da = tr; }
+  else if (curAct === 'огцом зүүн') { v = sp * 0.2; da = -tr * 2.2; }
+  else if (curAct === 'огцом баруун') { v = sp * 0.2; da = tr * 2.2; }
+  else if (curAct === 'дохио') {
+    if (beepTimer === 0) playBeep(760, 0.14, 'square');
+    beepTimer = 16;
+  } else if (curAct === 'гэрэл') {
+    lightTimer = 20;
+    v = sp * 0.7;
+  } else if (curAct === 'ав' || curAct === 'цуглуул') {
+    const found = carrots.find(cr => !cr.taken && Math.hypot(car.x - cr.x, car.y - cr.y) < 30);
+    if (found) {
+      found.taken = true;
+      carriedCarrots++;
+      hits++;
+      beepTimer = 15;
+      playBeep(720, 0.14, 'sine');
+    }
+    v = sp * 0.8;
+  } else if (curAct === 'буулга') {
+    if (carriedCarrots > 0) {
+      if (dropCooldown === 0) {
+        const bx = burrow ? burrow.x + (droppedBoxes.length - 1) * 14 : car.x;
+        const by = burrow ? burrow.y + 24 : car.y + 24;
+        droppedBoxes.push({ x: bx, y: by, carrot: true });
+        carriedCarrots--;
+        hits++;
+        dropCooldown = 25;
+        beepTimer = 18;
+        playBeep(580, 0.15, 'triangle');
+      }
+    } else if (k !== 'rabbit' && dropCooldown === 0) {
+      const bx = car.x - Math.sin(car.a) * 26;
+      const by = car.y + Math.cos(car.a) * 26;
+      droppedBoxes.push({ x: bx, y: by, carrot: false });
+      hits++;
+      dropCooldown = 70;
+      beepTimer = 18;
+      playBeep(580, 0.15, 'triangle');
+    }
+    v = sp * 0.8;
+  }
+
+  car.a += da;
+  const nx = car.x + Math.cos(car.a) * v;
+  const ny = car.y + Math.sin(car.a) * v;
+  const checkOffset = v >= 0 ? 26 : -26;
+
+  if (v !== 0 && hitObs(nx + Math.cos(car.a) * checkOffset, ny + Math.sin(car.a) * checkOffset)) {
+    hits++;
+    hitFlash = 20;
+    playBeep(220, 0.15, 'sawtooth');
+    car.a += 0.35;
+  } else {
+    car.x = nx;
+    car.y = ny;
+  }
+
+  total++;
+  const any = SENS.some(n => S[n].col !== 'цагаан');
+  if (any) onT++;
+  if (!any && !wasOff && !['obs', 'scorpion', 'snake', 'sandbox'].includes(k)) offN++;
+  wasOff = !any;
+  if (hitFlash > 0) hitFlash--;
+  if (beepTimer > 0) beepTimer--;
+  if (lightTimer > 0) lightTimer--;
+  if (dropCooldown > 0) dropCooldown--;
+}
+
+function drawSmartDevice() {
+  const cx = car.x, cy = car.y;
+  const thr = +$('thr').value;
+  const isNear = dist < thr;
+  const isCroc = kind() === 'croc';
+
+  g.strokeStyle = isNear ? 'rgba(16, 185, 129, 0.35)' : 'rgba(100, 116, 139, 0.2)';
+  g.lineWidth = 2;
+  for (let r = 30; r <= thr + 55; r += 28) {
+    g.beginPath();
+    g.arc(cx + 55, cy, r, -0.45, 0.45);
+    g.stroke();
+  }
+
+  g.save();
+  g.translate(cx, cy);
+  g.shadowColor = 'rgba(15, 23, 42, 0.15)';
+  g.shadowBlur = 14;
+  g.shadowOffsetY = 6;
+
+  if (sprite) {
+    const sc = (+$('scaleSlider').value / 100);
+    const s = Math.min(130 / sprite.width, 130 / sprite.height) * sc;
+    const dw = sprite.width * s, dh = sprite.height * s;
+    g.fillStyle = '#ffffff';
+    g.beginPath();
+    if (roundSprite) {
+      g.arc(0, 0, Math.max(dw, dh) / 2 + 6, 0, Math.PI * 2);
+      g.fill();
+      g.save();
+      g.beginPath();
+      g.arc(0, 0, Math.max(dw, dh) / 2, 0, Math.PI * 2);
+      g.clip();
+      g.drawImage(sprite, -dw / 2, -dh / 2, dw, dh);
+      g.restore();
+    } else {
+      g.roundRect(-dw / 2 - 6, -dh / 2 - 6, dw + 12, dh + 12, 12);
+      g.fill();
+      g.drawImage(sprite, -dw / 2, -dh / 2, dw, dh);
+    }
+  } else if (isCroc) {
+    g.fillStyle = '#15803d';
+    g.beginPath();
+    g.roundRect(-55, -28, 105, 58, 16);
+    g.fill();
+    g.fillStyle = '#fef08a';
+    g.beginPath(); g.arc(10, -24, 9, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#0f172a';
+    g.beginPath(); g.arc(12, -24, 4, 0, Math.PI * 2); g.fill();
+  } else {
+    g.fillStyle = '#334155';
+    g.beginPath();
+    g.roundRect(-45, -55, 95, 115, 12);
+    g.fill();
+
+    g.fillStyle = '#0f172a';
+    g.fillRect(-35, -45, 75, 22 * lidAngle);
+
+    g.fillStyle = isNear ? '#10b981' : '#38bdf8';
+    g.beginPath(); g.arc(48, -14, 6, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(48, 14, 6, 0, Math.PI * 2); g.fill();
+  }
+
+  g.save();
+  if (isCroc) {
+    g.translate(-5, -8);
+    g.rotate(-lidAngle * 0.75);
+    g.fillStyle = '#16a34a';
+    g.beginPath();
+    g.roundRect(0, -14, 68, 16, 8);
+    g.fill();
+    g.fillStyle = '#ffffff';
+    for (let tx = 14; tx <= 56; tx += 14) {
+      g.beginPath(); g.moveTo(tx, 2); g.lineTo(tx + 4, 9); g.lineTo(tx + 8, 2); g.fill();
+    }
+  } else {
+    g.translate(-42, -55);
+    g.rotate(-lidAngle * 1.15);
+    g.fillStyle = lidAngle > 0.5 ? '#10b981' : '#2563eb';
+    g.beginPath();
+    g.roundRect(0, -12, 92, 12, 6);
+    g.fill();
+  }
+  g.restore();
+
+  g.shadowBlur = 0;
+  g.fillStyle = lidAngle > 0.5 ? '#10b981' : '#64748b';
+  g.font = 'bold 13px system-ui, sans-serif';
+  g.textAlign = 'center';
+  const openTxt = isCroc ? '🟢 АМ НЭЭЛТТЭЙ' : '🟢 ТАГ НЭЭЛТТЭЙ';
+  const closeTxt = isCroc ? '⚪ АМ ХААЛТТАЙ' : '⚪ ТАГ ХААЛТТАЙ';
+  g.fillText(lidAngle > 0.5 ? openTxt : closeTxt, 0, 82);
+  g.restore();
+
+  const hx = pointerPos.x, hy = pointerPos.y;
+  g.save();
+  g.translate(hx, hy);
+  g.shadowColor = 'rgba(0,0,0,0.2)';
+  g.shadowBlur = 8;
+  g.fillStyle = cardIsBlack ? '#0f172a' : '#ffffff';
+  g.strokeStyle = '#94a3b8';
+  g.lineWidth = 2;
+  g.beginPath();
+  g.roundRect(-22, -16, 44, 32, 6);
+  g.fill();
+  g.stroke();
+  g.font = '22px system-ui';
+  g.fillText(isCroc ? (cardIsBlack ? '🐟' : '🪨') : '✋', isCroc ? -12 : 12, 8);
+  g.restore();
+}
+
+function draw() {
+  g.drawImage(tc, 0, 0);
+  const k = kind();
+
+  if (isSmartMode()) {
+    drawSmartDevice();
+    return;
+  }
+
+  // Эхлэлийн цэгийн тэмдэглэгээ
+  g.save();
+  g.strokeStyle = '#ef4444';
+  g.fillStyle = 'rgba(239, 68, 68, 0.14)';
+  g.lineWidth = 2;
+  g.setLineDash([4, 3]);
+  g.beginPath();
+  g.arc(startPt.x, startPt.y, 18, 0, Math.PI * 2);
+  g.fill();
+  g.stroke();
+  g.setLineDash([]);
+  g.fillStyle = '#dc2626';
+  g.font = 'bold 10px system-ui, sans-serif';
+  g.textAlign = 'center';
+  g.fillText('🏁 ЭХЛЭЛ', startPt.x, startPt.y - 23);
+  g.restore();
+
+  if (k === 'traffic') {
+    g.save();
+    g.font = 'bold 11px system-ui, sans-serif';
+    g.textAlign = 'center';
+    g.fillStyle = '#059669'; g.fillText('🟢 ЯВ (Ногоон)', 232, 62);
+    g.fillStyle = '#0284c7'; g.fillText('🔵 БУУЛГА', 555, 215);
+    g.fillStyle = '#dc2626'; g.fillText('🔴 ЗОГС (Улаан)', 302, 366);
+    g.restore();
+  }
+
+  if (k === 'bee') {
+    g.save();
+    g.font = '24px system-ui';
+    g.textAlign = 'center';
+    [[300, 52, '🌻'], [542, 210, '🌺'], [300, 368, '🌸'], [58, 210, '🌼']].forEach(([fx, fy, em]) => {
+      g.fillText(em, fx, fy);
+    });
+    g.restore();
+  }
+
+  if (k === 'delivery') {
+    g.save();
+    g.font = 'bold 11px system-ui, sans-serif';
+    g.fillStyle = '#0f172a';
+    g.textAlign = 'center';
+    g.fillText('📦 АГУУЛАХ', 300, 48);
+    g.fillText('🏠 АЙЛ 1', 556, 214);
+    g.fillText('🏢 АЙЛ 2', 220, 376);
+    g.restore();
+  }
+
+  // Үүр зурах
+  if (burrow) {
+    g.save();
+    g.fillStyle = '#78350f';
+    g.strokeStyle = '#451a03';
+    g.lineWidth = 3;
+    g.beginPath();
+    g.ellipse(burrow.x, burrow.y, 26, 18, 0, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+    g.fillStyle = '#15803d';
+    g.font = 'bold 12px system-ui, sans-serif';
+    g.textAlign = 'center';
+    g.fillText('🕳️ ҮҮР', burrow.x, burrow.y - 24);
+    g.restore();
+  }
+
+  // Газар дээрх луувангууд
+  carrots.forEach(cr => {
+    if (cr.taken) return;
+    g.save();
+    g.font = '24px system-ui';
+    g.textAlign = 'center';
+    g.fillText('🥕', cr.x, cr.y + 8);
+    g.font = 'bold 10px system-ui, sans-serif';
+    g.fillStyle = '#3f6212';
+    g.fillText('Лууван', cr.x, cr.y - 16);
+    g.restore();
+  });
+
+  // Буулгасан хайрцаг / луувангууд
+  droppedBoxes.forEach(b => {
+    g.save();
+    if (b.carrot) {
+      g.font = '18px system-ui';
+      g.textAlign = 'center';
+      g.fillText('🥕', b.x, b.y + 6);
+    } else {
+      g.fillStyle = '#f59e0b';
+      g.strokeStyle = '#78350f';
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.roundRect(b.x - 9, b.y - 9, 18, 18, 4);
+      g.fill();
+      g.stroke();
+      g.font = '11px system-ui';
+      g.textAlign = 'center';
+      g.fillText('📦', b.x, b.y + 4);
+    }
+    g.restore();
+  });
+
+  // Саад, чулуу, мод, эзэн
+  obs.forEach(o => {
+    g.save();
+    const cx = o.x + o.w / 2, cy = o.y + o.h / 2;
+    if (o.kind === 'tree') {
+      g.shadowColor = 'rgba(6, 78, 59, 0.25)';
+      g.shadowBlur = 8;
+      g.fillStyle = '#059669';
+      g.beginPath(); g.arc(cx, cy, o.w / 2, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#10b981';
+      g.beginPath(); g.arc(cx - 4, cy - 4, o.w / 3.2, 0, Math.PI * 2); g.fill();
+    } else if (o.kind === 'cactus') {
+      g.font = '34px system-ui';
+      g.textAlign = 'center';
+      g.fillText('🌵', cx, cy + 12);
+    } else if (o.kind === 'rock') {
+      g.fillStyle = '#78716c';
+      g.beginPath(); g.arc(cx, cy, o.w / 2.2, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#a8a29e';
+      g.beginPath(); g.arc(cx - 5, cy - 5, o.w / 4, 0, Math.PI * 2); g.fill();
+    } else if (o.kind === 'owner') {
+      g.fillStyle = '#fef08a';
+      g.beginPath(); g.arc(cx, cy, o.w / 2 + 4, 0, Math.PI * 2); g.fill();
+      g.font = '30px system-ui';
+      g.textAlign = 'center';
+      g.fillText('🧑', cx, cy + 10);
+      g.font = 'bold 10px system-ui';
+      g.fillStyle = '#0f172a';
+      g.fillText('ЭЗЭН', cx, o.y - 6);
+    } else {
+      g.shadowColor = 'rgba(15, 23, 42, 0.2)';
+      g.shadowBlur = 8;
+      g.shadowOffsetY = 4;
+      g.fillStyle = '#d97706';
+      g.beginPath();
+      g.roundRect(o.x, o.y, o.w, o.h, 8);
+      g.fill();
+
+      g.shadowBlur = 0;
+      g.fillStyle = '#f59e0b';
+      for (let bx = o.x + 11; bx < o.x + o.w - 6; bx += 18) {
+        for (let by = o.y + 11; by < o.y + o.h - 6; by += 18) {
+          g.beginPath();
+          g.arc(bx, by, 4.5, 0, Math.PI * 2);
+          g.fill();
+        }
+      }
+    }
+    g.restore();
+  });
+
+  // Зайн мэдрэгчийн туяа
+  const isNear = dist < +$('thr').value;
+  if (isNear || ['obs', 'scorpion', 'snake', 'sandbox'].includes(k)) {
+    g.strokeStyle = isNear ? '#ef4444' : '#10b981';
+    g.lineWidth = 2.5;
+    g.setLineDash([5, 4]);
+    const sx = car.x + Math.cos(car.a) * 26;
+    const sy = car.y + Math.sin(car.a) * 26;
+    g.beginPath();
+    g.moveTo(sx, sy);
+    g.lineTo(sx + Math.cos(car.a) * dist, sy + Math.sin(car.a) * dist);
+    g.stroke();
+    g.setLineDash([]);
+  }
+
+  // Өнгө мэдрэгчийн цэгүүд
+  const dotColors = {
+    'хар': '#10b981',
+    'улаан': '#ef4444',
+    'ногоон': '#22c55e',
+    'цэнхэр': '#0284c7',
+    'цагаан': '#94a3b8'
+  };
+  Object.values(S).forEach(p => {
+    g.fillStyle = dotColors[p.col] || '#94a3b8';
+    g.beginPath();
+    g.arc(p.x, p.y, 4.8, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = '#ffffff';
+    g.lineWidth = 1.5;
+    g.stroke();
+  });
+
+  // Робот / Бүтээлийн зураг
+  g.save();
+  g.translate(car.x, car.y);
+  const userScale = +$('scaleSlider').value / 100;
+  g.scale(userScale, userScale);
+  g.shadowColor = 'rgba(15, 23, 42, 0.25)';
+  g.shadowBlur = 10;
+  g.shadowOffsetY = 3;
+
+  if (sprite) {
+    g.rotate(car.a - (+$('front').value));
+    const w = sprite.width * 0.42, h = sprite.height * 0.42;
+    const s = Math.min(48 / w, 48 / h, 1.6);
+    const dw = w * s, dh = h * s;
+    g.fillStyle = hitFlash > 0 ? '#ef4444' : 'rgba(255, 255, 255, 0.94)';
+    if (roundSprite) {
+      const r = Math.max(dw, dh) / 2;
+      g.beginPath(); g.arc(0, 0, r + 4, 0, Math.PI * 2); g.fill();
+      g.save();
+      g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.clip();
+      g.drawImage(sprite, -dw / 2, -dh / 2, dw, dh);
+      g.restore();
+    } else {
+      g.beginPath();
+      g.roundRect(-dw / 2 - 4, -dh / 2 - 4, dw + 8, dh + 8, 8);
+      g.fill();
+      g.drawImage(sprite, -dw / 2, -dh / 2, dw, dh);
+    }
+  } else {
+    g.rotate(car.a);
+    const animalIcons = {
+      scorpion: '🦂',
+      bee: '🐝',
+      puppy: '🐕',
+      snake: '🐍',
+      rabbit: '🐇'
+    };
+    if (animalIcons[k]) {
+      g.fillStyle = hitFlash > 0 ? '#fecaca' : '#ffffff';
+      g.beginPath();
+      g.arc(0, 0, 21, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = '#2563eb';
+      g.lineWidth = 2;
+      g.stroke();
+      g.fillStyle = '#ef4444';
+      g.beginPath(); g.moveTo(25, 0); g.lineTo(18, -5); g.lineTo(18, 5); g.fill();
+      g.font = '24px system-ui';
+      g.textAlign = 'center';
+      g.fillText(animalIcons[k], 0, 8);
+    } else {
+      g.fillStyle = '#0f172a';
+      g.fillRect(-13, -15, 10, 4);
+      g.fillRect(5, -15, 10, 4);
+      g.fillRect(-13, 11, 10, 4);
+      g.fillRect(5, 11, 10, 4);
+
+      g.fillStyle = hitFlash > 0 ? '#ef4444' : (k === 'delivery' ? '#f59e0b' : '#2563eb');
+      g.beginPath();
+      g.roundRect(-17, -12, 34, 24, 6);
+      g.fill();
+
+      if (k === 'delivery') {
+        g.fillStyle = '#fef3c7';
+        g.fillRect(-13, -8, 16, 16);
+      }
+
+      g.fillStyle = '#fde047';
+      g.fillRect(13, -8, 4, 5);
+      g.fillRect(13, 3, 4, 5);
+    }
+  }
+
+  // Цуглуулсан луувангийн тоо
+  if (carriedCarrots > 0) {
+    g.save();
+    g.rotate(-(sprite ? (car.a - (+$('front').value)) : car.a));
+    g.font = 'bold 12px system-ui';
+    g.fillStyle = '#ea580c';
+    g.textAlign = 'center';
+    g.fillText('🥕×' + carriedCarrots, 0, -28);
+    g.restore();
+  }
+
+  // Гэрлийн эффект
+  if (lightTimer > 0) {
+    g.fillStyle = 'rgba(250, 204, 21, 0.45)';
+    g.beginPath();
+    g.arc(0, 0, 34, 0, Math.PI * 2);
+    g.fill();
+  }
+
+  // Дуут дохионы долгион
+  if (beepTimer > 0) {
+    g.strokeStyle = '#f59e0b';
+    g.lineWidth = 2.5;
+    g.beginPath();
+    g.arc(0, 0, 30 + (18 - beepTimer), 0, Math.PI * 2);
+    g.stroke();
+    if (k === 'puppy') {
+      g.rotate(-car.a);
+      g.fillStyle = '#dc2626';
+      g.font = 'bold 13px system-ui';
+      g.textAlign = 'center';
+      g.fillText('ХАВ-ХАВ! 🔊', 0, -32);
+    }
+  }
+  g.restore();
+}
+
+function ui() {
+  $('rule').textContent = running ? cur : '–';
+  $('act').textContent = running ? curAct : 'Зогсож байна';
+  $('sd').textContent = dist >= 250 ? 'саад алга' : Math.round(dist) + ' см';
+  $('pct').textContent = (isSmartMode() || ['obs', 'scorpion', 'snake', 'sandbox'].includes(kind()))
+    ? '–'
+    : (total ? Math.round(onT / total * 100) + '%' : '0%');
+  $('off').textContent = offN;
+  $('co').textContent = hits;
+}
+
+function loop(now) {
+  const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
+  lastFrameTime = now;
+
+  if (running) step(dt);
+  else sense();
+  draw();
+  ui();
+  requestAnimationFrame(loop);
+}
+
+// Event Listeners
+$('file').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  $('fileName').textContent = '✅ ' + f.name;
+  const r = new FileReader();
+  r.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      const s = Math.min(1, 200 / Math.max(im.width, im.height));
+      const cv = document.createElement('canvas');
+      cv.width = Math.max(1, Math.round(im.width * s));
+      cv.height = Math.max(1, Math.round(im.height * s));
+      cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+      sprite = cv;
+    };
+    im.src = r.result;
+  };
+  r.readAsDataURL(f);
+});
+
+$('shapeBtn').onclick = () => {
+  roundSprite = !roundSprite;
+  $('shapeBtn').textContent = roundSprite ? '⭕ Хүрээ: Дугуй' : '🖼️ Хүрээ: Дөрвөлжин';
+};
+
+$('rotateStartBtn').onclick = () => {
+  car.a += Math.PI / 4;
+};
+
+$('go').onclick = () => {
+  if (activeTool !== 'move') setTool('move');
+  parse();
+  running = !running;
+  $('go').textContent = running ? '⏸️ Зогсоох' : '▶️ Эхлүүлэх';
+  $('go').classList.toggle('running', running);
+  if (running) playBeep(520, 0.1, 'sine');
+};
+
+$('reset').onclick = () => setup();
+
+$('track').onchange = () => {
+  const k = kind();
+  const trackPresetMap = {
+    sandbox: 2,
+    smart: 3,
+    delivery: 5,
+    scorpion: 6,
+    bee: 7,
+    croc: 8,
+    puppy: 9,
+    snake: 10,
+    rabbit: 11,
+    traffic: 12,
+    obs: 1,
+    oval: 0,
+    rect: 0
+  };
+  if (trackPresetMap[k] !== undefined) {
+    $('code').value = PRESETS[trackPresetMap[k]];
+    parse();
+  }
+  setup();
+};
+
+$('code').addEventListener('input', parse);
+
+document.querySelectorAll('[data-p]').forEach(b => {
+  b.onclick = () => {
+    const idx = +b.dataset.p;
+    $('code').value = PRESETS[idx];
+    const presetTrackMap = {
+      0: 'oval',
+      1: 'obs',
+      2: 'sandbox',
+      3: 'smart',
+      5: 'delivery',
+      6: 'scorpion',
+      7: 'bee',
+      8: 'croc',
+      9: 'puppy',
+      10: 'snake',
+      11: 'rabbit',
+      12: 'traffic'
+    };
+    if (presetTrackMap[idx] && kind() !== presetTrackMap[idx]) {
+      $('track').value = presetTrackMap[idx];
+    }
+    parse();
+    setup();
+  };
+});
+
+document.querySelectorAll('code.kw').forEach(el => {
+  el.onclick = () => {
+    const ta = $('code');
+    const txt = el.textContent;
+    const start = ta.selectionStart;
+    const end = ta.selectionEnd;
+    const val = ta.value;
+    const needSpace = start > 0 && !/[\s\n]$/.test(val.slice(0, start)) && !/^\s/.test(txt);
+    const insert = (needSpace ? ' ' : '') + txt;
+    ta.value = val.slice(0, start) + insert + val.slice(end);
+    ta.focus();
+    ta.selectionStart = ta.selectionEnd = start + insert.length;
+    parse();
+  };
+});
+
+document.querySelectorAll('[data-tool]').forEach(btn => {
+  btn.onclick = () => setTool(btn.dataset.tool);
+});
+
+function getCanvasCoords(e) {
+  const r = c.getBoundingClientRect();
+  const clientX = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
+  return {
+    x: (clientX - r.left) * W / r.width,
+    y: (clientY - r.top) * H / r.height
+  };
+}
+
+const DRAW_TOOLS = ['black', 'red', 'green', 'blue', 'erase'];
+
+function handlePointerDown(e) {
+  if (isSmartMode()) return;
+  const { x, y } = getCanvasCoords(e);
+  wasDragged = false;
+
+  if (DRAW_TOOLS.includes(activeTool)) {
+    isDrawing = true;
+    lastDrawPt = { x, y };
+    drawStrokeTo(x, y);
+    return;
+  }
+
+  if (activeTool === 'move') {
+    const found = obs.find(o => x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h);
+    if (found) {
+      draggingObs = found;
+      dragOffset = { x: x - found.x, y: y - found.y };
+    }
+  }
+}
+
+function handlePointerMove(e) {
+  const { x, y } = getCanvasCoords(e);
+  pointerPos.x = x;
+  pointerPos.y = y;
+
+  if (isSmartMode()) return;
+
+  if (DRAW_TOOLS.includes(activeTool) && isDrawing) {
+    if (e.cancelable) e.preventDefault();
+    drawStrokeTo(x, y);
+    return;
+  }
+
+  if (draggingObs) {
+    if (e.cancelable) e.preventDefault();
+    wasDragged = true;
+    draggingObs.x = Math.max(0, Math.min(W - draggingObs.w, x - dragOffset.x));
+    draggingObs.y = Math.max(0, Math.min(H - draggingObs.h, y - dragOffset.y));
+  }
+}
+
+function handlePointerUp() {
+  isDrawing = false;
+  lastDrawPt = null;
+  if (draggingObs) {
+    draggingObs = null;
+  }
+}
+
+c.addEventListener('mousedown', handlePointerDown);
+window.addEventListener('mousemove', handlePointerMove);
+window.addEventListener('mouseup', handlePointerUp);
+
+c.addEventListener('touchstart', e => {
+  handlePointerDown(e);
+}, { passive: false });
+c.addEventListener('touchmove', e => {
+  handlePointerMove(e);
+}, { passive: false });
+c.addEventListener('touchend', handlePointerUp);
+
+c.addEventListener('click', e => {
+  if (DRAW_TOOLS.includes(activeTool) || wasDragged) return;
+  if (isSmartMode()) {
+    const { x, y } = getCanvasCoords(e);
+    pointerPos.x = x;
+    pointerPos.y = y;
+    return;
+  }
+  const k = kind();
+  const { x, y } = getCanvasCoords(e);
+
+  if (activeTool === 'rock') {
+    const i = obs.findIndex(o => x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h);
+    if (i >= 0) obs.splice(i, 1);
+    else if (Math.hypot(x - car.x, y - car.y) > 45) obs.push({ x: x - 24, y: y - 24, w: 48, h: 48, kind: 'rock' });
+    return;
+  }
+
+  if (activeTool === 'carrot') {
+    const ci = carrots.findIndex(cr => !cr.taken && Math.hypot(x - cr.x, y - cr.y) < 24);
+    if (ci >= 0) carrots.splice(ci, 1);
+    else carrots.push({ x, y, taken: false });
+    return;
+  }
+
+  if (activeTool === 'burrow') {
+    if (burrow && Math.hypot(x - burrow.x, y - burrow.y) < 28) burrow = null;
+    else burrow = { x, y };
+    return;
+  }
+
+  if (activeTool === 'start') {
+    startPt = { x, y };
+    car.x = x;
+    car.y = y;
+    leftStart = false;
+    return;
+  }
+
+  const i = obs.findIndex(o => x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h);
+  if (i >= 0) {
+    obs.splice(i, 1);
+  } else if (Math.hypot(x - car.x, y - car.y) > 55) {
+    const obsKind = k === 'scorpion' ? 'cactus' : (k === 'snake' ? 'rock' : (k === 'puppy' ? 'owner' : 'box'));
+    obs.push({ x: x - 24, y: y - 24, w: 48, h: 48, kind: obsKind });
+  }
+});
+
+$('clearTrackBtn').onclick = () => clearCustomTrack();
+
+$('cardColorBtn').onclick = () => {
+  cardIsBlack = !cardIsBlack;
+  $('cardColorTxt').textContent = cardIsBlack ? 'Хар (Хоол/Хог)' : 'Цагаан';
+};
+
+$('speed').oninput = e => $('v1').textContent = e.target.value;
+$('turn').oninput = e => $('v2').textContent = e.target.value;
+$('thr').oninput = e => $('v3').textContent = e.target.value;
+$('scaleSlider').oninput = e => $('v4').textContent = e.target.value + '%';
+
+$('soundBtn').onclick = () => {
+  soundEnabled = !soundEnabled;
+  $('soundBtn').textContent = soundEnabled ? '🔊 Дуу: Асаалттай' : '🔇 Дуу: Хаалттай';
+};
+
+let darkTheme = false;
+$('themeBtn').onclick = () => {
+  darkTheme = !darkTheme;
+  document.documentElement.setAttribute('data-theme', darkTheme ? 'dark' : 'light');
+  $('themeBtn').textContent = darkTheme ? '☀️ Өдрийн горим' : '🌙 Шөнийн горим';
+};
+
+setTool('move');
+$('code').value = PRESETS[0];
+setup();
+parse();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
